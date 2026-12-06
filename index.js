@@ -355,8 +355,42 @@ function getServiceInfo(action) {
     
     'rent_npa_grab': { name: 'Grap', price: 3000, service_id: npaServiceIds.grab, provider: 'npa' },
 
-    'rent_sp_indo': { name: 'Shopee Indonesia (+62)', price: 1500, service_code: 'ka', country_id: 6, offer_token: '', provider: 'meootp' },
-    'rent_tt_indo': { name: 'TikTok Indonesia (+62)', price: 1500, service_code: 'lf', country_id: 6, offer_token: '', provider: 'meootp' }
+    'rent_sp_indo_apex': {
+      name: 'Shopee Indonesia (+62) - OTP cực đều',
+      price: 1500,
+      service_code: 'ka',
+      country_id: 6,
+      server_tier: 'vip_apex',
+      offer_token: '',
+      provider: 'meootp'
+    },
+    'rent_tt_indo_apex': {
+      name: 'TikTok Indonesia (+62) - OTP cực đều',
+      price: 1500,
+      service_code: 'lf',
+      country_id: 6,
+      server_tier: 'vip_apex',
+      offer_token: '',
+      provider: 'meootp'
+    },
+    'rent_sp_indo_vip': {
+      name: 'Shopee Indonesia (+62) - OTP ổn định',
+      price: 2000,
+      service_code: 'ka',
+      country_id: 6,
+      server_tier: 'vip_sms',
+      offer_token: '',
+      provider: 'meootp'
+    },
+    'rent_tt_indo_vip': {
+      name: 'TikTok Indonesia (+62) - OTP ổn định',
+      price: 2000,
+      service_code: 'lf',
+      country_id: 6,
+      server_tier: 'vip_sms',
+      offer_token: '',
+      provider: 'meootp'
+    }
   };
   return map[action];
 }
@@ -1059,13 +1093,39 @@ bot.on('callback_query', async (query) => {
   }
 
   if (action === 'menu_indo') {
-    return bot.editMessageText(`🇮🇩 THUÊ SỐ INDONESIA (+62)\nChọn dịch vụ bạn muốn thuê (1.500đ / số):`, {
+    return bot.editMessageText(`🇮🇩 THUÊ SỐ INDONESIA (+62)\nVui lòng chọn loại máy chủ trước khi thuê số:`, {
       chat_id: chatId, message_id: messageId,
       reply_markup: {
         inline_keyboard: [
-          [{ text: '🛍️ Shopee Indonesia (+62) - 1.500đ', callback_data: 'rent_sp_indo' }],
-          [{ text: '🎵 TikTok Indonesia (+62) - 1.500đ', callback_data: 'rent_tt_indo' }],
+          [{ text: '⚡ OTP cực đều', callback_data: 'indo_srv_apex' }],
+          [{ text: '🛡️ OTP ổn định', callback_data: 'indo_srv_vip' }],
           [{ text: '⬅️ Quay lại', callback_data: 'back_main' }]
+        ]
+      }
+    });
+  }
+
+  if (action === 'indo_srv_apex') {
+    return bot.editMessageText(`🇮🇩 INDONESIA (+62) — ⚡ OTP cực đều\nChọn dịch vụ bạn muốn thuê (1.500đ / số):`, {
+      chat_id: chatId, message_id: messageId,
+      reply_markup: {
+        inline_keyboard: [
+          [{ text: '🛍️ Shopee Indonesia (+62) - 1.500đ', callback_data: 'rent_sp_indo_apex' }],
+          [{ text: '🎵 TikTok Indonesia (+62) - 1.500đ', callback_data: 'rent_tt_indo_apex' }],
+          [{ text: '⬅️ Quay lại', callback_data: 'menu_indo' }]
+        ]
+      }
+    });
+  }
+
+  if (action === 'indo_srv_vip') {
+    return bot.editMessageText(`🇮🇩 INDONESIA (+62) — 🛡️ OTP ổn định\nChọn dịch vụ bạn muốn thuê (2.000đ / số):`, {
+      chat_id: chatId, message_id: messageId,
+      reply_markup: {
+        inline_keyboard: [
+          [{ text: '🛍️ Shopee Indonesia (+62) - 2.000đ', callback_data: 'rent_sp_indo_vip' }],
+          [{ text: '🎵 TikTok Indonesia (+62) - 2.000đ', callback_data: 'rent_tt_indo_vip' }],
+          [{ text: '⬅️ Quay lại', callback_data: 'menu_indo' }]
         ]
       }
     });
@@ -1208,6 +1268,7 @@ bot.on('callback_query', async (query) => {
           return bot.sendMessage(chatId, `❌ Dịch vụ hiện tại đang hết số, vui lòng thử lại sau!`);
         }
 
+        const targetTier = serviceInfo.server_tier || 'vip_apex';
         let selectedOfferToken = serviceInfo.offer_token || '';
 
         if (!selectedOfferToken) {
@@ -1223,19 +1284,20 @@ bot.on('callback_query', async (query) => {
             });
 
             const offersList = Array.isArray(offersRes.data?.data) ? offersRes.data.data : [];
-            const apexOffer = offersList.find(
+            const matchedOffer = offersList.find(
               item =>
                 item &&
                 item.offer_token &&
-                (item.tier === 'vip_apex' ||
-                  String(item.server || '').toLowerCase().includes('apex'))
+                (item.tier === targetTier ||
+                  (targetTier === 'vip_apex' && String(item.server || '').toLowerCase().includes('apex')) ||
+                  (targetTier === 'vip_sms' && String(item.server || '').toLowerCase().includes('vip sms')))
             );
 
-            if (apexOffer && apexOffer.offer_token) {
-              selectedOfferToken = apexOffer.offer_token;
+            if (matchedOffer && matchedOffer.offer_token) {
+              selectedOfferToken = matchedOffer.offer_token;
             }
           } catch (offerErr) {
-            console.error('Lỗi lấy offer APEX:', offerErr.response?.data || offerErr.message);
+            console.error('Lỗi lấy offer máy chủ:', offerErr.response?.data || offerErr.message);
           }
         }
 
