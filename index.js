@@ -89,7 +89,7 @@ app.post('/webhook/sepay', async (req, res) => {
                     `💵 Số tiền chuyển: ${transferAmount.toLocaleString()}đ\n`;
       
       if (bonusAmount > 0) {
-        msgText += `🎁 Khuyến mãi (${depositBonusPercent}\%): +${bonusAmount.toLocaleString()}đ\n` +
+        msgText += `🎁 Khuyến mãi (${depositBonusPercent}%): +${bonusAmount.toLocaleString()}đ\n` +
                    `💰 Tổng nhận vào ví: +${finalReceiveAmount.toLocaleString()}đ\n`;
       } else {
         msgText += `💰 Số tiền nhận: +${transferAmount.toLocaleString()}đ\n`;
@@ -97,10 +97,10 @@ app.post('/webhook/sepay', async (req, res) => {
 
       msgText += `💳 Số dư ví hiện tại: ${user.balance.toLocaleString()}đ`;
 
-      // Gửi thông báo cho khách hàng[cite: 1]
+      // Gửi thông báo cho khách hàng
       bot.sendMessage(pendingDeposit.userId, msgText).catch(() => {});
 
-      // 🔔 Gửi thông báo chi tiết cho Admin khi khách nạp thành công qua QR[cite: 1]
+      // 🔔 Gửi thông báo chi tiết cho Admin khi khách nạp thành công qua QR
       const adminMsg = `🚨 THÔNG BÁO NẠP TIỀN THÀNH CÔNG (QR)\n\n` +
                        `👤 Khách hàng: ${user.fullName || 'Chưa cập nhật'} (ID: ${pendingDeposit.userId})\n` +
                        `💵 Số tiền nạp: ${transferAmount.toLocaleString()}đ\n` +
@@ -125,7 +125,7 @@ app.post('/webhook/sepay', async (req, res) => {
               user.referredBy,
               `🎁 NHẬN HOA HỒNG GIỚI THIỆU!\n\n` +
               `👤 Bạn bè (ID: ${pendingDeposit.userId}) vừa nạp thành công ${transferAmount.toLocaleString()}đ.\n` +
-              `💰 Hoa hồng nhận được (${referralCommissionPercent}\%): +${commission.toLocaleString()}đ\n` +
+              `💰 Hoa hồng nhận được (${referralCommissionPercent}%): +${commission.toLocaleString()}đ\n` +
               `💳 Số dư ví hiện tại: ${referrer.balance.toLocaleString()}đ`
             ).catch(() => {});
           }
@@ -224,6 +224,10 @@ async function getUser(userId) {
 
 const token = process.env.BOT_TOKEN || '8151870148:AAHdqXysbRCDq0JHaBCqhpWzAXBFCnEi5cg';
 const bot = new TelegramBot(token, { polling: true });
+
+bot.on('polling_error', (err) => {
+  console.error('❌ Lỗi polling Telegram:', err.code || err.message);
+});
 
 let botUsername = 'htlach_bot';
 bot.getMe().then(me => {
@@ -494,7 +498,7 @@ async function createAndSendQR(chatId, userId, amount, fullName) {
   if (depositBonusPercent > 0) {
     const bonusVal = Math.floor((amount * depositBonusPercent) / 100);
     const totalVal = amount + bonusVal;
-    caption += `🎁 Khuyến mãi (+${depositBonusPercent}\%): +${bonusVal.toLocaleString()}đ\n` +
+    caption += `🎁 Khuyến mãi (+${depositBonusPercent}%): +${bonusVal.toLocaleString()}đ\n` +
                `💰 Nhận thực tế vào ví: *${totalVal.toLocaleString()}đ*\n\n`;
   }
 
@@ -1250,7 +1254,7 @@ bot.on('callback_query', async (query) => {
         isCompleted = true;
         clearInterval(checkInterval);
 
-        if (provider === 'gmailotp' && reqId !== 'N/App') {
+        if (provider === 'gmailotp' && reqId !== 'N/A') {
           axios.get(`https://gmailotp.site/api?action=cancel_phone&key=${API_KEY_GMAILOTP}&id=${reqId}`).catch(() => {});
         }
 
@@ -1280,6 +1284,15 @@ bot.on('callback_query', async (query) => {
       bot.sendMessage(chatId, `❌ Lỗi máy chủ, hệ thống đã hoàn lại tiền vào ví cho bạn!`);
     }
   }
+});
+
+process.on('unhandledRejection', (reason) => {
+  const msg = reason && reason.message ? reason.message : String(reason);
+  console.error('❌ Unhandled Rejection:', msg);
+});
+
+process.on('uncaughtException', (err) => {
+  console.error('❌ Uncaught Exception:', err.message);
 });
 
 console.log('Bot đang chạy...');
