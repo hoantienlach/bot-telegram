@@ -329,7 +329,6 @@ async function setupBotCommands() {
       { command: 'baotri_cho', description: 'Admin: Thêm ID user được dùng khi bảo trì' },
       { command: 'baotri_xoa', description: 'Admin: Xóa ID user khỏi danh sách bảo trì' },
       { command: 'updatenpa', description: 'Admin: Quét & cập nhật lại ID dịch vụ NPA' },
-      { command: 'layid', description: 'Admin: Tra service_code & country_id Indonesia' },
       { command: 'sendall', description: 'Admin: Gửi thông báo toàn bộ user' }
     ], {
       scope: { type: 'chat', chat_id: ADMIN_ID }
@@ -346,24 +345,6 @@ function getServiceInfo(action) {
     'rent_npa_shopee_call': { name: 'Shopee Call', price: 3000, service_id: npaServiceIds.shopee_call, provider: 'npa' },
     'rent_npa_shopee_bo': { name: 'Shopee Mượt', price: 4000, service_id: npaServiceIds.shopee_bo, provider: 'npa' },
     'rent_npa_shopee_trau': { name: 'Shopee Ít đá số', price: 4000, service_id: npaServiceIds.shopee_trau, provider: 'npa' },
-
-    // Cổng thuê số Indonesia: điền đúng service_code, country_id (số nguyên) và offer_token (nếu cần) từ /layid
-    'rent_indo_shopee': {
-      name: 'Shopee Indonesia (+62)',
-      price: 1500,
-      service_code: 'MA_SHOPEE',
-      country_id: 0,
-      offer_token: '',
-      provider: 'meootp'
-    },
-    'rent_indo_tiktok': {
-      name: 'TikTok Indonesia (+62)',
-      price: 1500,
-      service_code: 'MA_TIKTOK',
-      country_id: 0,
-      offer_token: '',
-      provider: 'meootp'
-    },
     
     'rent_tt_us10': { name: 'TikTok US +1', price: 1200, service_id: '19272', provider: 'gmailotp' },
     'rent_tt_us9': { name: 'TikTok US +1', price: 1200, service_id: '19194', provider: 'gmailotp' },
@@ -374,7 +355,10 @@ function getServiceInfo(action) {
     'rent_tt_colombia7': { name: 'TikTok Colombia +57', price: 1200, service_id: '3429', provider: 'gmailotp' },
     'rent_tt_colombia8': { name: 'TikTok Colombia +57', price: 1200, service_id: '3430', provider: 'gmailotp' },
     
-    'rent_npa_grab': { name: 'Grap', price: 3000, service_id: npaServiceIds.grab, provider: 'npa' }
+    'rent_npa_grab': { name: 'Grap', price: 3000, service_id: npaServiceIds.grab, provider: 'npa' },
+
+    'rent_sp_indo': { name: 'Shopee Indonesia (+62)', price: 1500, service_code: 'ka', country_id: 6, offer_token: '', provider: 'meootp' },
+    'rent_tt_indo': { name: 'TikTok Indonesia (+62)', price: 1500, service_code: 'lf', country_id: 6, offer_token: '', provider: 'meootp' }
   };
   return map[action];
 }
@@ -663,47 +647,6 @@ bot.on('message', async (msg) => {
       }
     }
     return sendMainMenu(chatId, userId);
-  }
-
-  if (text.startsWith('/layid')) {
-    if (userId !== ADMIN_ID) return bot.sendMessage(chatId, `❌ Bạn không có quyền sử dụng lệnh này!`);
-    if (!API_KEY_MEOOTP) return bot.sendMessage(chatId, `❌ Chưa cấu hình MEOOTP_API_KEY!`);
-
-    const parts = text.trim().split(/\s+/);
-    const headers = { 'Authorization': `Bearer ${API_KEY_MEOOTP}` };
-
-    try {
-      if (parts.length >= 3) {
-        const offersRes = await axios.get('https://meootp.com/v1/offers', {
-          params: { service: parts[1], country_id: Number(parts[2]) },
-          headers
-        });
-        const out = JSON.stringify(offersRes.data?.data || offersRes.data, null, 2).slice(0, 3500);
-        return bot.sendMessage(chatId, `📦 Offers (${parts[1]} / ${parts[2]}):\n\`\`\`json\n${out}\n\`\`\``, { parse_mode: 'Markdown' });
-      }
-
-      const [svRes, cnRes] = await Promise.all([
-        axios.get('https://meootp.com/v1/services', { headers }),
-        axios.get('https://meootp.com/v1/countries', { headers })
-      ]);
-
-      const svList = Array.isArray(svRes.data?.data) ? svRes.data.data : [];
-      const cnList = Array.isArray(cnRes.data?.data) ? cnRes.data.data : [];
-
-      const matchedSv = svList.filter(s => /shop|tiktok|tt|sp/i.test(JSON.stringify(s)));
-      const matchedCn = cnList.filter(c => /indo|62|id/i.test(JSON.stringify(c)));
-
-      const svOut = JSON.stringify(matchedSv.length ? matchedSv : svList.slice(0, 15), null, 2).slice(0, 1650);
-      const cnOut = JSON.stringify(matchedCn.length ? matchedCn : cnList.slice(0, 15), null, 2).slice(0, 1650);
-
-      return bot.sendMessage(
-        chatId,
-        `🔎 Dịch vụ (Shopee/TikTok):\n\`\`\`json\n${svOut}\n\`\`\`\n🌍 Quốc gia (Indonesia):\n\`\`\`json\n${cnOut}\n\`\`\``,
-        { parse_mode: 'Markdown' }
-      );
-    } catch (err) {
-      return bot.sendMessage(chatId, `❌ Lỗi /layid: ${err.response?.data ? JSON.stringify(err.response.data) : err.message}`);
-    }
   }
 
   if (text.startsWith('/updatenpa')) {
@@ -1102,13 +1045,12 @@ bot.on('callback_query', async (query) => {
   }
 
   if (action === 'menu_indo') {
-    return bot.editMessageText(`🇮🇩 THUÊ SỐ INDONESIA (+62)\nChọn dịch vụ bạn muốn thuê:`, {
-      chat_id: chatId,
-      message_id: messageId,
+    return bot.editMessageText(`🇮🇩 THUÊ SỐ INDONESIA (+62)\nChọn dịch vụ bạn muốn thuê (1.500đ / số):`, {
+      chat_id: chatId, message_id: messageId,
       reply_markup: {
         inline_keyboard: [
-          [{ text: '🛍️ Shopee Indonesia (+62) - 1.500đ', callback_data: 'rent_indo_shopee' }],
-          [{ text: '🎵 TikTok Indonesia (+62) - 1.500đ', callback_data: 'rent_indo_tiktok' }],
+          [{ text: '🛍️ Shopee Indonesia (+62) - 1.500đ', callback_data: 'rent_sp_indo' }],
+          [{ text: '🎵 TikTok Indonesia (+62) - 1.500đ', callback_data: 'rent_tt_indo' }],
           [{ text: '⬅️ Quay lại', callback_data: 'back_main' }]
         ]
       }
@@ -1242,6 +1184,16 @@ bot.on('callback_query', async (query) => {
           return bot.sendMessage(chatId, `❌ Dịch vụ hiện tại đang hết số, vui lòng thử lại sau hoặc chọn cổng khác!`);
         }
       } else if (provider === 'meootp') {
+        if (!API_KEY_MEOOTP) {
+          if (!isAdmin) {
+            await User.updateOne({ userId: userId }, { $inc: { balance: price } });
+          }
+          if (isAdmin) {
+            return bot.sendMessage(chatId, `❌ [ADMIN DEBUG] Thiếu biến môi trường MEOOTP_API_KEY.`);
+          }
+          return bot.sendMessage(chatId, `❌ Dịch vụ hiện tại đang hết số, vui lòng thử lại sau!`);
+        }
+
         const payload = {
           service_code: serviceInfo.service_code,
           country_id: Number(serviceInfo.country_id)
@@ -1277,10 +1229,10 @@ bot.on('callback_query', async (query) => {
 
           if (isAdmin) {
             const errorDetail = JSON.stringify(resData) || 'Phản hồi rỗng';
-            return bot.sendMessage(chatId, `❌ [ADMIN DEBUG - MEOOTP]\n- Dịch vụ: ${countryLabel} (${serviceInfo.service_code} / ${serviceInfo.country_id})\n- Phản hồi: ${errorDetail}`);
+            return bot.sendMessage(chatId, `❌ [ADMIN DEBUG]\n- Dịch vụ: ${countryLabel}\n- Phản hồi: ${errorDetail}`);
           }
 
-          return bot.sendMessage(chatId, `❌ Dịch vụ hiện tại đang hết số, vui lòng thử lại sau hoặc chọn cổng khác!`);
+          return bot.sendMessage(chatId, `❌ Dịch vụ hiện tại đang hết số, vui lòng thử lại sau!`);
         }
       }
 
@@ -1301,7 +1253,7 @@ bot.on('callback_query', async (query) => {
       );
 
       let isCompleted = false;
-      const pollMs = provider === 'meootp' ? 2000 : 3000;
+      const pollIntervalMs = provider === 'meootp' ? 2000 : 3000;
       
       const checkInterval = setInterval(async () => {
         if (isCompleted) return;
@@ -1344,7 +1296,9 @@ bot.on('callback_query', async (query) => {
             const otpRes = await axios.get(
               `https://meootp.com/v1/activations/${encodeURIComponent(reqId)}`,
               {
-                headers: { 'Authorization': `Bearer ${API_KEY_MEOOTP}` }
+                headers: {
+                  'Authorization': `Bearer ${API_KEY_MEOOTP}`
+                }
               }
             );
             const act = otpRes.data && otpRes.data.success && otpRes.data.data ? otpRes.data.data : null;
@@ -1373,7 +1327,7 @@ bot.on('callback_query', async (query) => {
             ).catch(() => {});
           }
         } catch (e) {}
-      }, pollMs);
+      }, pollIntervalMs);
 
       const timeoutRefund = setTimeout(async () => {
         if (isCompleted) return;
@@ -1387,7 +1341,9 @@ bot.on('callback_query', async (query) => {
             `https://meootp.com/v1/activations/${encodeURIComponent(reqId)}/cancel`,
             {},
             {
-              headers: { 'Authorization': `Bearer ${API_KEY_MEOOTP}` }
+              headers: {
+                'Authorization': `Bearer ${API_KEY_MEOOTP}`
+              }
             }
           ).catch(() => {});
         }
@@ -1414,6 +1370,10 @@ bot.on('callback_query', async (query) => {
     } catch (err) {
       if (!isAdmin) {
         await User.updateOne({ userId: userId }, { $inc: { balance: price } });
+      }
+      if (isAdmin) {
+        const errDetail = err.response?.data ? JSON.stringify(err.response.data) : err.message;
+        return bot.sendMessage(chatId, `❌ [ADMIN DEBUG]\n- Gói: ${serviceInfo.name}\n- Chi tiết: ${errDetail}`);
       }
       bot.sendMessage(chatId, `❌ Lỗi máy chủ, hệ thống đã hoàn lại tiền vào ví cho bạn!`);
     }
