@@ -1208,12 +1208,43 @@ bot.on('callback_query', async (query) => {
           return bot.sendMessage(chatId, `❌ Dịch vụ hiện tại đang hết số, vui lòng thử lại sau!`);
         }
 
+        let selectedOfferToken = serviceInfo.offer_token || '';
+
+        if (!selectedOfferToken) {
+          try {
+            const offersRes = await axios.get('https://meootp.com/v1/offers', {
+              params: {
+                service: serviceInfo.service_code,
+                country_id: Number(serviceInfo.country_id)
+              },
+              headers: {
+                'Authorization': `Bearer ${API_KEY_MEOOTP}`
+              }
+            });
+
+            const offersList = Array.isArray(offersRes.data?.data) ? offersRes.data.data : [];
+            const apexOffer = offersList.find(
+              item =>
+                item &&
+                item.offer_token &&
+                (item.tier === 'vip_apex' ||
+                  String(item.server || '').toLowerCase().includes('apex'))
+            );
+
+            if (apexOffer && apexOffer.offer_token) {
+              selectedOfferToken = apexOffer.offer_token;
+            }
+          } catch (offerErr) {
+            console.error('Lỗi lấy offer APEX:', offerErr.response?.data || offerErr.message);
+          }
+        }
+
         const payload = {
           service_code: serviceInfo.service_code,
           country_id: Number(serviceInfo.country_id)
         };
-        if (serviceInfo.offer_token) {
-          payload.offer_token = serviceInfo.offer_token;
+        if (selectedOfferToken) {
+          payload.offer_token = selectedOfferToken;
         }
 
         const apiResponse = await axios.post(
