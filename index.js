@@ -356,7 +356,7 @@ function getServiceInfo(action) {
     'rent_npa_grab': { name: 'Grap', price: 3000, service_id: npaServiceIds.grab, provider: 'npa' },
 
     'rent_sp_indo_apex': {
-      name: 'Shopee Indonesia (+62) - OTP cực đều',
+      name: 'Shopee Indonesia (+62) - OTP Thường',
       price: 1500,
       service_code: 'ka',
       country_id: 6,
@@ -365,7 +365,7 @@ function getServiceInfo(action) {
       provider: 'meootp'
     },
     'rent_tt_indo_apex': {
-      name: 'TikTok Indonesia (+62) - OTP cực đều',
+      name: 'TikTok Indonesia (+62) - OTP Thường',
       price: 1500,
       service_code: 'lf',
       country_id: 6,
@@ -374,7 +374,7 @@ function getServiceInfo(action) {
       provider: 'meootp'
     },
     'rent_sp_indo_vip': {
-      name: 'Shopee Indonesia (+62) - OTP ổn định',
+      name: 'Shopee Indonesia (+62) - OTP VIP',
       price: 2000,
       service_code: 'ka',
       country_id: 6,
@@ -383,7 +383,7 @@ function getServiceInfo(action) {
       provider: 'meootp'
     },
     'rent_tt_indo_vip': {
-      name: 'TikTok Indonesia (+62) - OTP ổn định',
+      name: 'TikTok Indonesia (+62) - OTP VIP',
       price: 2000,
       service_code: 'lf',
       country_id: 6,
@@ -1097,8 +1097,8 @@ bot.on('callback_query', async (query) => {
       chat_id: chatId, message_id: messageId,
       reply_markup: {
         inline_keyboard: [
-          [{ text: '⚡ OTP cực đều', callback_data: 'indo_srv_apex' }],
-          [{ text: '🛡️ OTP ổn định', callback_data: 'indo_srv_vip' }],
+          [{ text: '⚡ OTP Thường', callback_data: 'indo_srv_apex' }],
+          [{ text: '🛡️ OTP VIP', callback_data: 'indo_srv_vip' }],
           [{ text: '⬅️ Quay lại', callback_data: 'back_main' }]
         ]
       }
@@ -1106,7 +1106,7 @@ bot.on('callback_query', async (query) => {
   }
 
   if (action === 'indo_srv_apex') {
-    return bot.editMessageText(`🇮🇩 INDONESIA (+62) — ⚡ OTP cực đều\nChọn dịch vụ bạn muốn thuê (1.500đ / số):`, {
+    return bot.editMessageText(`🇮🇩 INDONESIA (+62) — ⚡ OTP Thường\nChọn dịch vụ bạn muốn thuê (1.500đ / số):`, {
       chat_id: chatId, message_id: messageId,
       reply_markup: {
         inline_keyboard: [
@@ -1119,7 +1119,7 @@ bot.on('callback_query', async (query) => {
   }
 
   if (action === 'indo_srv_vip') {
-    return bot.editMessageText(`🇮🇩 INDONESIA (+62) — 🛡️ OTP ổn định\nChọn dịch vụ bạn muốn thuê (2.000đ / số):`, {
+    return bot.editMessageText(`🇮🇩 INDONESIA (+62) — 🛡️ OTP VIP\nChọn dịch vụ bạn muốn thuê (2.000đ / số):`, {
       chat_id: chatId, message_id: messageId,
       reply_markup: {
         inline_keyboard: [
