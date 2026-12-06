@@ -1360,7 +1360,27 @@ bot.on('callback_query', async (query) => {
       );
 
       let isCompleted = false;
+      let cancelEarlySent = false;
       const pollIntervalMs = provider === 'meootp' ? 2000 : 3000;
+
+      const cancelEarlyTimer =
+        provider === 'meootp' && reqId && reqId !== 'N/A'
+          ? setTimeout(() => {
+              if (isCompleted || cancelEarlySent) return;
+              cancelEarlySent = true;
+              axios
+                .post(
+                  `https://meootp.com/v1/activations/${encodeURIComponent(reqId)}/cancel`,
+                  {},
+                  {
+                    headers: {
+                      'Authorization': `Bearer ${API_KEY_MEOOTP}`
+                    }
+                  }
+                )
+                .catch(() => {});
+            }, 180 * 1000)
+          : null;
       
       const checkInterval = setInterval(async () => {
         if (isCompleted) return;
@@ -1418,6 +1438,7 @@ bot.on('callback_query', async (query) => {
             isCompleted = true;
             clearInterval(checkInterval);
             clearTimeout(timeoutRefund);
+            if (cancelEarlyTimer) clearTimeout(cancelEarlyTimer);
             
             if (reqId && reqId !== 'N/A') {
               await Order.updateOne({ reqId: reqId.toString() }, { $set: { status: 'completed' } }).catch(() => {});
@@ -1440,10 +1461,11 @@ bot.on('callback_query', async (query) => {
         if (isCompleted) return;
         isCompleted = true;
         clearInterval(checkInterval);
+        if (cancelEarlyTimer) clearTimeout(cancelEarlyTimer);
 
         if (provider === 'gmailotp' && reqId !== 'N/A') {
           axios.get(`https://gmailotp.site/api?action=cancel_phone&key=${API_KEY_GMAILOTP}&id=${reqId}`).catch(() => {});
-        } else if (provider === 'meootp' && reqId !== 'N/A') {
+        } else if (provider === 'meootp' && reqId !== 'N/A' && !cancelEarlySent) {
           axios.post(
             `https://meootp.com/v1/activations/${encodeURIComponent(reqId)}/cancel`,
             {},
