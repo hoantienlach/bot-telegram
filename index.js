@@ -97,10 +97,8 @@ app.post('/webhook/sepay', async (req, res) => {
 
       msgText += `💳 Số dư ví hiện tại: ${user.balance.toLocaleString()}đ`;
 
-      // Gửi thông báo cho khách hàng
       bot.sendMessage(pendingDeposit.userId, msgText).catch(() => {});
 
-      // 🔔 Gửi thông báo chi tiết cho Admin khi khách nạp thành công qua QR
       const adminMsg = `🚨 THÔNG BÁO NẠP TIỀN THÀNH CÔNG (QR)\n\n` +
                        `👤 Khách hàng: ${user.fullName || 'Chưa cập nhật'} (ID: ${pendingDeposit.userId})\n` +
                        `💵 Số tiền nạp: ${transferAmount.toLocaleString()}đ\n` +
@@ -972,6 +970,22 @@ bot.on('message', async (msg) => {
     } catch (err) {}
   } else {
     bot.sendMessage(chatId, `❌ Chuỗi Secret Key không hợp lệ! Vui lòng kiểm tra lại.`);
+  }
+});
+
+bot.onText(/^\/testoffers(?:\s+(\S+)\s+(\d+))?$/, async (msg, match) => {
+  if (String(msg.from.id) !== String(ADMIN_ID)) return;
+  const svc = (match && match[1]) || 'ka';
+  const cid = Number((match && match[2]) || 6);
+  try {
+    const r = await axios.get('https://meootp.com/v1/offers', {
+      params: { service: svc, country_id: cid },
+      headers: { 'Authorization': `Bearer ${API_KEY_MEOOTP}` }
+    });
+    const txt = JSON.stringify(r.data, null, 2).slice(0, 3500);
+    await bot.sendMessage(msg.chat.id, `\`\`\`json\n${txt}\n\`\`\``, { parse_mode: 'Markdown' });
+  } catch (e) {
+    await bot.sendMessage(msg.chat.id, `❌ ${e.response?.data ? JSON.stringify(e.response.data) : e.message}`);
   }
 });
 
