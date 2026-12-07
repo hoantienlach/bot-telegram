@@ -321,7 +321,7 @@ async function setupBotCommands() {
       { command: 'checkuser', description: 'Admin: Kiểm tra số dư & đơn gần nhất theo ID' },
       { command: 'nap', description: 'Admin: Nạp tiền qua tên hoặc ID' },
       { command: 'tru', description: 'Admin: Trừ tiền qua tên' },
-      { command: 'hoan', description: 'Admin: Hoàn tiền qua mã đơn' },
+      { command: 'hoan', description: 'Admin: Hoàn tiền qua 1 hoặc nhiều mã đơn' },
       { command: 'setnap', description: 'Admin: Điều chỉnh tổng nạp qua tên' },
       { command: 'km', description: 'Admin: Cài đặt % khuyến mãi nạp' },
       { command: 'hoahong', description: 'Admin: Cài đặt % hoa hồng giới thiệu' },
@@ -940,10 +940,17 @@ bot.on('message', async (msg) => {
 
   if (text.startsWith('/hoan')) {
     if (userId !== ADMIN_ID) return bot.sendMessage(chatId, `❌ Không có quyền!`);
-    const parts = text.split(' ');
-    if (parts.length >= 2) {
-      const targetReqId = parts[1].trim();
+    const rawArgs = text.replace('/hoan', '').trim();
+    const reqIds = rawArgs
+      .split(/[\s,]+/)
+      .map(s => s.trim())
+      .filter(Boolean);
 
+    if (reqIds.length === 0) {
+      return bot.sendMessage(chatId, `⚠️ Cú pháp: /hoan <mã_đơn_1> [mã_đơn_2] ...\n*Ví dụ:* /hoan 263780307 263780230`);
+    }
+
+    for (const targetReqId of reqIds) {
       const orderData = await Order.findOne({
         $or: [
           { reqId: targetReqId },
@@ -952,11 +959,13 @@ bot.on('message', async (msg) => {
       });
 
       if (!orderData) {
-        return bot.sendMessage(chatId, `❌ Không tìm thấy thông tin đơn hàng có mã: ${targetReqId} trong hệ thống.`);
+        await bot.sendMessage(chatId, `❌ Không tìm thấy thông tin đơn hàng có mã: ${targetReqId} trong hệ thống.`);
+        continue;
       }
 
       if (orderData.status === 'refunded') {
-        return bot.sendMessage(chatId, `⚠️ Đơn hàng ${targetReqId} này đã được hoàn tiền trước đó rồi!`);
+        await bot.sendMessage(chatId, `⚠️ Đơn hàng ${targetReqId} này đã được hoàn tiền trước đó rồi!`);
+        continue;
       }
 
       const targetUserId = orderData.userId;
@@ -969,14 +978,15 @@ bot.on('message', async (msg) => {
       );
 
       if (!updatedUser) {
-        return bot.sendMessage(chatId, `❌ Không tìm thấy user ID ${targetUserId} trong hệ thống.`);
+        await bot.sendMessage(chatId, `❌ Không tìm thấy user ID ${targetUserId} trong hệ thống.`);
+        continue;
       }
 
       orderData.status = 'refunded';
       orderData.refundAutoCredited = true;
       await orderData.save();
 
-      bot.sendMessage(
+      await bot.sendMessage(
         chatId, 
         `✅ HOÀN TIỀN THÀNH CÔNG!\n` +
         `🆔 Mã đơn: ${targetReqId}\n` +
@@ -992,8 +1002,6 @@ bot.on('message', async (msg) => {
         `💵 Số tiền hoàn: +${refundAmount.toLocaleString()}đ\n` +
         `💳 Số dư ví hiện tại: ${updatedUser.balance.toLocaleString()}đ`
       ).catch(() => {});
-    } else {
-      bot.sendMessage(chatId, `⚠️ Cú pháp: /hoan <mã_đơn>\n*Ví dụ:* /hoan 262444334`);
     }
     return;
   }
