@@ -177,6 +177,7 @@ const orderSchema = new mongoose.Schema({
   price: { type: Number, required: true },
   serviceName: { type: String },
   status: { type: String, default: 'pending' },
+  refundAutoCredited: { type: Boolean, default: false },
   createdAt: { type: Date, default: Date.now, expires: 86400 }
 });
 const Order = mongoose.model('Order', orderSchema);
@@ -700,7 +701,12 @@ bot.on('message', async (msg) => {
     let ordersText = 'Không có đơn gần đây';
     if (recentOrders.length > 0) {
       ordersText = recentOrders
-        .map(o => `• #${o.reqId} | ${o.serviceName || 'N/A'} | ${(o.price || 0).toLocaleString()}đ | ${o.status}`)
+        .map(o => {
+          const autoTag = o.status === 'failed'
+            ? (o.refundAutoCredited ? ' [đã auto-hoàn]' : ' [chưa auto-hoàn]')
+            : '';
+          return `• #${o.reqId} | ${o.serviceName || 'N/A'} | ${(o.price || 0).toLocaleString()}đ | ${o.status}${autoTag}`;
+        })
         .join('\n');
     }
 
@@ -967,6 +973,7 @@ bot.on('message', async (msg) => {
       }
 
       orderData.status = 'refunded';
+      orderData.refundAutoCredited = true;
       await orderData.save();
 
       bot.sendMessage(
@@ -1245,11 +1252,11 @@ bot.on('callback_query', async (query) => {
       );
     }
 
-    try {
-      let rawPhone = '';
-      let reqId = '';
-      let countryLabel = serviceInfo.name;
+    let rawPhone = '';
+    let reqId = '';
+    let countryLabel = serviceInfo.name;
 
+    try {
       if (provider === 'gmailotp') {
         const apiResponse = await axios.get(`https://gmailotp.site/api?action=get_number&key=${API_KEY_GMAILOTP}&id=${serviceId}`);
         const resData = apiResponse.data;
@@ -1380,7 +1387,14 @@ bot.on('callback_query', async (query) => {
       }
 
       if (reqId && reqId !== 'N/A') {
-        await Order.create({ reqId: reqId.toString(), userId: userId, price: price, serviceName: countryLabel, status: 'pending' }).catch(() => {});
+        await Order.create({
+          reqId: reqId.toString(),
+          userId: userId,
+          price: price,
+          serviceName: countryLabel,
+          status: 'pending',
+          refundAutoCredited: false
+        }).catch(() => {});
       }
 
       const balanceDisplay = isAdmin ? "Miễn phí (Admin)" : `${updatedUser.balance.toLocaleString()}đ`;
@@ -1514,14 +1528,19 @@ bot.on('callback_query', async (query) => {
         }
 
         let refundMsg = `⏰ ĐÃ HẾT 5 PHÚT! Đơn hàng ${reqId} đã được hoàn tiền ${price.toLocaleString()}đ vào ví.`;
+        let credited = false;
         if (isAdmin) {
           refundMsg = `⏰ ĐÃ HẾT 5 PHÚT! Đã hủy đơn hàng ${reqId} (Tài khoản Admin miễn phí).`;
         } else {
           await User.updateOne({ userId: userId }, { $inc: { balance: price } });
+          credited = true;
         }
 
         if (reqId && reqId !== 'N/A') {
-          await Order.updateOne({ reqId: reqId.toString() }, { $set: { status: 'failed' } }).catch(() => {});
+          await Order.updateOne(
+            { reqId: reqId.toString() },
+            { $set: { status: 'failed', refundAutoCredited: credited } }
+          ).catch(() => {});
         }
 
         bot.sendMessage(chatId, refundMsg, {
@@ -1533,8 +1552,16 @@ bot.on('callback_query', async (query) => {
       }, 300 * 1000);
 
     } catch (err) {
+      let credited = false;
       if (!isAdmin) {
         await User.updateOne({ userId: userId }, { $inc: { balance: price } });
+        credited = true;
+      }
+      if (reqId && reqId !== 'N/A') {
+        await Order.updateOne(
+          { reqId: reqId.toString() },
+          { $set: { status: 'failed', refundAutoCredited: credited } }
+        ).catch(() => {});
       }
       if (isAdmin) {
         const errDetail = err.response?.data ? JSON.stringify(err.response.data) : err.message;
