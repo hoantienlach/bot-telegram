@@ -317,6 +317,7 @@ async function setupBotCommands() {
 
     await bot.setMyCommands([
       { command: 'start', description: 'Mở menu thuê số & ví' },
+      { command: 'checkuser', description: 'Admin: Kiểm tra số dư & đơn gần nhất theo ID' },
       { command: 'nap', description: 'Admin: Nạp tiền qua tên hoặc ID' },
       { command: 'tru', description: 'Admin: Trừ tiền qua tên' },
       { command: 'hoan', description: 'Admin: Hoàn tiền qua mã đơn' },
@@ -679,6 +680,41 @@ bot.on('message', async (msg) => {
       }
     }
     return sendMainMenu(chatId, userId);
+  }
+
+  if (text.startsWith('/checkuser')) {
+    if (userId !== ADMIN_ID) return bot.sendMessage(chatId, `❌ Bạn không có quyền sử dụng lệnh này!`);
+    const parts = text.split(/\s+/);
+    const targetId = parts[1] ? parts[1].trim() : '';
+
+    if (!targetId) {
+      return bot.sendMessage(chatId, `⚠️ Cú pháp: /checkuser <User_ID>\n*Ví dụ:* /checkuser 6870891667`);
+    }
+
+    const targetUser = await User.findOne({ userId: targetId });
+    if (!targetUser) {
+      return bot.sendMessage(chatId, `❌ Không tìm thấy user có ID: \`${targetId}\``);
+    }
+
+    const recentOrders = await Order.find({ userId: targetId }).sort({ createdAt: -1 }).limit(5);
+    let ordersText = 'Không có đơn gần đây';
+    if (recentOrders.length > 0) {
+      ordersText = recentOrders
+        .map(o => `• #${o.reqId} | ${o.serviceName || 'N/A'} | ${(o.price || 0).toLocaleString()}đ | ${o.status}`)
+        .join('\n');
+    }
+
+    return bot.sendMessage(
+      chatId,
+      `👤 *THÔNG TIN USER:* \`${targetUser.userId}\`\n` +
+      `📝 Tên đã lưu: *${targetUser.fullName || 'Chưa cập nhật'}*\n` +
+      `💰 Số dư hiện tại: *${(targetUser.balance || 0).toLocaleString()}đ*\n` +
+      `💳 Tổng đã nạp: *${(targetUser.total_deposited || 0).toLocaleString()}đ*\n` +
+      `👥 Giới thiệu: ${targetUser.referralCount || 0} người | Hoa hồng: ${(targetUser.total_commission || 0).toLocaleString()}đ\n` +
+      `🔗 Người giới thiệu: ${targetUser.referredBy || 'Không có'}\n\n` +
+      `📦 *5 đơn gần nhất:*\n${ordersText}`,
+      { parse_mode: 'Markdown' }
+    );
   }
 
   if (text.startsWith('/updatenpa')) {
