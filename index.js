@@ -1148,7 +1148,7 @@ bot.on('callback_query', async (query) => {
   }
 
   if (action === 'indo_srv_apex') {
-    return bot.editMessageText(`🛍️ THUÊ SỐ SHOPEE (+62) — ⚡ OTP Thường\nChọn dịch vụ bạn muốn thuê (1.500đ / số):`, {
+    return bot.editMessageText(`🛍️ THUÊ SỐ SHOPEE (+62) — ⚡ OTP Thường\nChọn dịch vụ bạn muốn thuê (1.000đ / số):`, {
       chat_id: chatId, message_id: messageId,
       reply_markup: {
         inline_keyboard: [
@@ -1161,7 +1161,7 @@ bot.on('callback_query', async (query) => {
   }
 
   if (action === 'indo_srv_vip') {
-    return bot.editMessageText(`🛍️ THUÊ SỐ SHOPEE (+62) — 🛡️ OTP VIP\nChọn dịch vụ bạn muốn thuê (2.000đ / số):`, {
+    return bot.editMessageText(`🛍️ THUÊ SỐ SHOPEE (+62) — 🛡️ OTP VIP\nChọn dịch vụ bạn muốn thuê (1.200đ / số):`, {
       chat_id: chatId, message_id: messageId,
       reply_markup: {
         inline_keyboard: [
