@@ -352,7 +352,7 @@ function getServiceInfo(action) {
 
     'rent_sp_indo_apex': {
       name: 'Shopee (+62) - OTP Thường',
-      price: 1500,
+      price: 1000,
       service_code: 'ka',
       country_id: 6,
       server_tier: 'vip_apex',
@@ -361,7 +361,7 @@ function getServiceInfo(action) {
     },
     'rent_tt_indo_apex': {
       name: 'TikTok (+62) - OTP Thường',
-      price: 1500,
+      price: 1000,
       service_code: 'lf',
       country_id: 6,
       server_tier: 'vip_apex',
@@ -370,7 +370,7 @@ function getServiceInfo(action) {
     },
     'rent_sp_indo_vip': {
       name: 'Shopee (+62) - OTP VIP',
-      price: 2000,
+      price: 1200,
       service_code: 'ka',
       country_id: 6,
       server_tier: 'vip_sms',
@@ -379,7 +379,7 @@ function getServiceInfo(action) {
     },
     'rent_tt_indo_vip': {
       name: 'TikTok (+62) - OTP VIP',
-      price: 2000,
+      price: 1200,
       service_code: 'lf',
       country_id: 6,
       server_tier: 'vip_sms',
