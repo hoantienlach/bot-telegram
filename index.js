@@ -1152,8 +1152,8 @@ bot.on('callback_query', async (query) => {
       chat_id: chatId, message_id: messageId,
       reply_markup: {
         inline_keyboard: [
-          [{ text: '🛍️ Shopee (+62) - 1.500đ', callback_data: 'rent_sp_indo_apex' }],
-          [{ text: '🎵 TikTok (+62) - 1.500đ', callback_data: 'rent_tt_indo_apex' }],
+          [{ text: '🛍️ Shopee (+62) - 1.000đ', callback_data: 'rent_sp_indo_apex' }],
+          [{ text: '🎵 TikTok (+62) - 1.000đ', callback_data: 'rent_tt_indo_apex' }],
           [{ text: '⬅️ Quay lại', callback_data: 'menu_indo' }]
         ]
       }
@@ -1165,8 +1165,8 @@ bot.on('callback_query', async (query) => {
       chat_id: chatId, message_id: messageId,
       reply_markup: {
         inline_keyboard: [
-          [{ text: '🛍️ Shopee (+62) - 2.000đ', callback_data: 'rent_sp_indo_vip' }],
-          [{ text: '🎵 TikTok (+62) - 2.000đ', callback_data: 'rent_tt_indo_vip' }],
+          [{ text: '🛍️ Shopee (+62) - 1.200đ', callback_data: 'rent_sp_indo_vip' }],
+          [{ text: '🎵 TikTok (+62) - 1.200đ', callback_data: 'rent_tt_indo_vip' }],
           [{ text: '⬅️ Quay lại', callback_data: 'menu_indo' }]
         ]
       }
