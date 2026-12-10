@@ -341,11 +341,6 @@ setupBotCommands();
 
 function getServiceInfo(action) {
   const map = {
-    'rent_npa_shopee_tl': { name: 'Shopee VIP', price: 5000, service_id: npaServiceIds.shopee_tl, provider: 'npa' },
-    'rent_npa_shopee_call': { name: 'Shopee Call', price: 3000, service_id: npaServiceIds.shopee_call, provider: 'npa' },
-    'rent_npa_shopee_bo': { name: 'Shopee Mượt', price: 4000, service_id: npaServiceIds.shopee_bo, provider: 'npa' },
-    'rent_npa_shopee_trau': { name: 'Shopee Ít đá số', price: 4000, service_id: npaServiceIds.shopee_trau, provider: 'npa' },
-    
     'rent_tt_us10': { name: 'TikTok US +1', price: 1200, service_id: '19272', provider: 'gmailotp' },
     'rent_tt_us9': { name: 'TikTok US +1', price: 1200, service_id: '19194', provider: 'gmailotp' },
     'rent_tt_indo19': { name: 'TikTok Indonesia +62', price: 1200, service_id: '19173', provider: 'gmailotp' },
@@ -354,11 +349,9 @@ function getServiceInfo(action) {
     'rent_tt_chile7': { name: 'TikTok Chile +56', price: 1200, service_id: '3421', provider: 'gmailotp' },
     'rent_tt_colombia7': { name: 'TikTok Colombia +57', price: 1200, service_id: '3429', provider: 'gmailotp' },
     'rent_tt_colombia8': { name: 'TikTok Colombia +57', price: 1200, service_id: '3430', provider: 'gmailotp' },
-    
-    'rent_npa_grab': { name: 'Grap', price: 3000, service_id: npaServiceIds.grab, provider: 'npa' },
 
     'rent_sp_indo_apex': {
-      name: 'Shopee Indonesia (+62) - OTP Thường',
+      name: 'Shopee (+62) - OTP Thường',
       price: 1500,
       service_code: 'ka',
       country_id: 6,
@@ -367,7 +360,7 @@ function getServiceInfo(action) {
       provider: 'meootp'
     },
     'rent_tt_indo_apex': {
-      name: 'TikTok Indonesia (+62) - OTP Thường',
+      name: 'TikTok (+62) - OTP Thường',
       price: 1500,
       service_code: 'lf',
       country_id: 6,
@@ -376,7 +369,7 @@ function getServiceInfo(action) {
       provider: 'meootp'
     },
     'rent_sp_indo_vip': {
-      name: 'Shopee Indonesia (+62) - OTP VIP',
+      name: 'Shopee (+62) - OTP VIP',
       price: 2000,
       service_code: 'ka',
       country_id: 6,
@@ -385,7 +378,7 @@ function getServiceInfo(action) {
       provider: 'meootp'
     },
     'rent_tt_indo_vip': {
-      name: 'TikTok Indonesia (+62) - OTP VIP',
+      name: 'TikTok (+62) - OTP VIP',
       price: 2000,
       service_code: 'lf',
       country_id: 6,
@@ -440,9 +433,7 @@ async function sendMainMenu(chatId, userId) {
     reply_markup: {
       inline_keyboard: [
         [{ text: '🎵 Thuê TikTok', callback_data: 'menu_tiktok' }],
-        [{ text: '🛍️ Thuê Shopee', callback_data: 'menu_shopee' }],
-        [{ text: '🇮🇩 Thuê số Indonesia', callback_data: 'menu_indo' }],
-        [{ text: '🚗 Thuê Grap', callback_data: 'menu_grab' }],
+        [{ text: '🛍️ Thuê số Shopee', callback_data: 'menu_indo' }],
         [{ text: '💳 Nạp tiền tự động', callback_data: 'menu_nap' }],
         [{ text: '🔗 Giới thiệu bạn bè', callback_data: 'menu_ref' }],
         [
@@ -1144,7 +1135,7 @@ bot.on('callback_query', async (query) => {
   }
 
   if (action === 'menu_indo') {
-    return bot.editMessageText(`🇮🇩 THUÊ SỐ INDONESIA (+62)\nVui lòng chọn loại máy chủ trước khi thuê số:`, {
+    return bot.editMessageText(`🛍️ THUÊ SỐ SHOPEE (+62)\nVui lòng chọn loại máy chủ trước khi thuê số:`, {
       chat_id: chatId, message_id: messageId,
       reply_markup: {
         inline_keyboard: [
@@ -1157,12 +1148,12 @@ bot.on('callback_query', async (query) => {
   }
 
   if (action === 'indo_srv_apex') {
-    return bot.editMessageText(`🇮🇩 INDONESIA (+62) — ⚡ OTP Thường\nChọn dịch vụ bạn muốn thuê (1.500đ / số):`, {
+    return bot.editMessageText(`🛍️ THUÊ SỐ SHOPEE (+62) — ⚡ OTP Thường\nChọn dịch vụ bạn muốn thuê (1.500đ / số):`, {
       chat_id: chatId, message_id: messageId,
       reply_markup: {
         inline_keyboard: [
-          [{ text: '🛍️ Shopee Indonesia (+62) - 1.500đ', callback_data: 'rent_sp_indo_apex' }],
-          [{ text: '🎵 TikTok Indonesia (+62) - 1.500đ', callback_data: 'rent_tt_indo_apex' }],
+          [{ text: '🛍️ Shopee (+62) - 1.500đ', callback_data: 'rent_sp_indo_apex' }],
+          [{ text: '🎵 TikTok (+62) - 1.500đ', callback_data: 'rent_tt_indo_apex' }],
           [{ text: '⬅️ Quay lại', callback_data: 'menu_indo' }]
         ]
       }
@@ -1170,28 +1161,13 @@ bot.on('callback_query', async (query) => {
   }
 
   if (action === 'indo_srv_vip') {
-    return bot.editMessageText(`🇮🇩 INDONESIA (+62) — 🛡️ OTP VIP\nChọn dịch vụ bạn muốn thuê (2.000đ / số):`, {
+    return bot.editMessageText(`🛍️ THUÊ SỐ SHOPEE (+62) — 🛡️ OTP VIP\nChọn dịch vụ bạn muốn thuê (2.000đ / số):`, {
       chat_id: chatId, message_id: messageId,
       reply_markup: {
         inline_keyboard: [
-          [{ text: '🛍️ Shopee Indonesia (+62) - 2.000đ', callback_data: 'rent_sp_indo_vip' }],
-          [{ text: '🎵 TikTok Indonesia (+62) - 2.000đ', callback_data: 'rent_tt_indo_vip' }],
+          [{ text: '🛍️ Shopee (+62) - 2.000đ', callback_data: 'rent_sp_indo_vip' }],
+          [{ text: '🎵 TikTok (+62) - 2.000đ', callback_data: 'rent_tt_indo_vip' }],
           [{ text: '⬅️ Quay lại', callback_data: 'menu_indo' }]
-        ]
-      }
-    });
-  }
-
-  if (action === 'menu_shopee') {
-    return bot.editMessageText(`🛍️ CHỌN DỊCH VỤ SHOPEE (KHÔNG BẢO HÀNH)`, {
-      chat_id: chatId, message_id: messageId,
-      reply_markup: {
-        inline_keyboard: [
-          [{ text: '🛍️ Shopee VIP - 5.000đ', callback_data: 'rent_npa_shopee_tl' }],
-          [{ text: '🛍️ Shopee Call - 3.000đ', callback_data: 'rent_npa_shopee_call' }],
-          [{ text: '🛍️ Shopee Mượt - 4.000đ', callback_data: 'rent_npa_shopee_bo' }],
-          [{ text: '🛍️ Shopee Ít đá số - 4.000đ', callback_data: 'rent_npa_shopee_trau' }],
-          [{ text: '⬅️ Quay lại', callback_data: 'back_main' }]
         ]
       }
     });
@@ -1210,18 +1186,6 @@ bot.on('callback_query', async (query) => {
           [{ text: '🎵 TikTok Chile +56 - 1.200đ', callback_data: 'rent_tt_chile7' }],
           [{ text: '🎵 TikTok Colombia +57 - 1.200đ', callback_data: 'rent_tt_colombia7' }],
           [{ text: '🎵 TikTok Colombia +57 - 1.200đ', callback_data: 'rent_tt_colombia8' }],
-          [{ text: '⬅️ Quay lại', callback_data: 'back_main' }]
-        ]
-      }
-    });
-  }
-
-  if (action === 'menu_grab') {
-    return bot.editMessageText(`🚗 CHỌN DỊCH VỤ GRAP`, {
-      chat_id: chatId, message_id: messageId,
-      reply_markup: {
-        inline_keyboard: [
-          [{ text: '🚗 Grap - 3.000đ', callback_data: 'rent_npa_grab' }],
           [{ text: '⬅️ Quay lại', callback_data: 'back_main' }]
         ]
       }
