@@ -302,8 +302,7 @@ let npaServiceIds = {
   shopee_tl: 'dyn_86a0db7d3c',
   shopee_call: 'dyn_d8f753cd7c',
   shopee_bo: 'dyn_a3a3ad627f',
-  shopee_trau: 'dyn_ab1eb87836',
-  grab: 'dyn_227006400d'
+  shopee_trau: 'dyn_ab1eb87836'
 };
 
 async function updateNpaServiceIds() {
@@ -313,8 +312,7 @@ async function updateNpaServiceIds() {
       res.data.services.forEach(srv => {
         const label = (srv.label || '').toLowerCase();
 
-        // Bỏ qua link web cmsnpa.com/thueso theo yêu cầu
-        if (label.includes('http') || label.includes('cmsnpa.com')) {
+        if (label.includes('http') || label.includes('cmsnpa.com') || label.includes('grab') || label.includes('grap')) {
           return;
         }
 
@@ -332,15 +330,12 @@ async function updateNpaServiceIds() {
         } 
         else if (label.includes('sóp bi new') || label.includes('shopee new') || label.includes('sóp bi') || label.includes('shopee')) {
           npaServiceIds.shopee_tl = srv.id;
-        } 
-        else if (label.includes('grab') || label.includes('grap')) {
-          npaServiceIds.grab = srv.id;
         }
       });
-      console.log('✅ Đã cập nhật chính xác danh sách ID dịch vụ NPA:', npaServiceIds);
+      console.log('✅ Đã cập nhật danh sách ID dịch vụ cổng phụ:', npaServiceIds);
     }
   } catch (err) {
-    console.error('❌ Lỗi cập nhật NPA service IDs:', err.message);
+    console.error('❌ Lỗi cập nhật service IDs:', err.message);
   }
 }
 updateNpaServiceIds();
@@ -365,7 +360,7 @@ async function setupBotCommands() {
       { command: 'baotri', description: 'Admin: Bật/Tắt chế độ bảo trì' },
       { command: 'baotri_cho', description: 'Admin: Thêm ID user được dùng khi bảo trì' },
       { command: 'baotri_xoa', description: 'Admin: Xóa ID user khỏi danh sách bảo trì' },
-      { command: 'updatenpa', description: 'Admin: Quét & cập nhật lại ID dịch vụ NPA' },
+      { command: 'updatenpa', description: 'Admin: Quét & cập nhật lại ID dịch vụ' },
       { command: 'sendall', description: 'Admin: Gửi thông báo toàn bộ user' }
     ], {
       scope: { type: 'chat', chat_id: ADMIN_ID }
@@ -424,12 +419,11 @@ function getServiceInfo(action) {
       provider: 'meootp'
     },
 
-    'rent_vn_shopee_indo': { name: 'Sopi Indonesia (NPA)', price: 500, service_id: npaServiceIds.shopee_indo, provider: 'npa' },
-    'rent_vn_shopee_tl': { name: 'Sóp bi new (NPA)', price: 4000, service_id: npaServiceIds.shopee_tl, provider: 'npa' },
-    'rent_vn_shopee_bo': { name: 'Shopee bò (NPA)', price: 3300, service_id: npaServiceIds.shopee_bo, provider: 'npa' },
-    'rent_vn_shopee_trau': { name: 'Shopee trâu (NPA)', price: 3500, service_id: npaServiceIds.shopee_trau, provider: 'npa' },
-    'rent_vn_shopee_call': { name: 'Shopee đá (NPA)', price: 2000, service_id: npaServiceIds.shopee_call, provider: 'npa' },
-    'rent_vn_grab': { name: 'VN - Grab (NPA)', price: 1500, service_id: npaServiceIds.grab, provider: 'npa' }
+    'rent_vn_shopee_indo': { name: 'Shopee 1', price: 500, service_id: npaServiceIds.shopee_indo, provider: 'npa' },
+    'rent_vn_shopee_tl': { name: 'Shopee 2', price: 4000, service_id: npaServiceIds.shopee_tl, provider: 'npa' },
+    'rent_vn_shopee_bo': { name: 'Shopee 3', price: 3300, service_id: npaServiceIds.shopee_bo, provider: 'npa' },
+    'rent_vn_shopee_trau': { name: 'Shopee 4', price: 3500, service_id: npaServiceIds.shopee_trau, provider: 'npa' },
+    'rent_vn_shopee_call': { name: 'Shopee 5', price: 2000, service_id: npaServiceIds.shopee_call, provider: 'npa' }
   };
   return map[action];
 }
@@ -762,7 +756,7 @@ bot.on('message', async (msg) => {
   if (text.startsWith('/updatenpa')) {
     if (userId !== ADMIN_ID) return bot.sendMessage(chatId, `❌ Bạn không có quyền sử dụng lệnh này!`);
     await updateNpaServiceIds();
-    return bot.sendMessage(chatId, `✅ Đã quét và cập nhật lại danh sách ID dịch vụ NPA mới nhất!\n\n\`\`\`json\n${JSON.stringify(npaServiceIds, null, 2)}\`\`\``, { parse_mode: 'Markdown' });
+    return bot.sendMessage(chatId, `✅ Đã quét và cập nhật lại danh sách ID dịch vụ mới nhất!\n\n\`\`\`json\n${JSON.stringify(npaServiceIds, null, 2)}\`\`\``, { parse_mode: 'Markdown' });
   }
 
   if (text.startsWith('/hoahong')) {
@@ -1180,16 +1174,15 @@ bot.on('callback_query', async (query) => {
   }
 
   if (action === 'menu_vn') {
-    return bot.editMessageText(`🇻🇳 THUÊ SỐ VN (NPA)\nChọn dịch vụ bạn muốn thuê:`, {
+    return bot.editMessageText(`🇻🇳 THUÊ SỐ VN\nChọn dịch vụ bạn muốn thuê:`, {
       chat_id: chatId, message_id: messageId,
       reply_markup: {
         inline_keyboard: [
-          [{ text: '⚡ Sopi Indonesia - 500đ', callback_data: 'rent_vn_shopee_indo' }],
-          [{ text: '🛍️ Sóp bi new - 4.000đ', callback_data: 'rent_vn_shopee_tl' }],
-          [{ text: '🐂 Shopee bò - 3.300đ', callback_data: 'rent_vn_shopee_bo' }],
-          [{ text: '🐃 Shopee trâu - 3.500đ', callback_data: 'rent_vn_shopee_trau' }],
-          [{ text: '📞 Shopee đá - 2.000đ', callback_data: 'rent_vn_shopee_call' }],
-          [{ text: '🚗 Grab - 1.500đ', callback_data: 'rent_vn_grab' }],
+          [{ text: '🛍️ Shopee 1 - 500đ', callback_data: 'rent_vn_shopee_indo' }],
+          [{ text: '🛍️ Shopee 2 - 4.000đ', callback_data: 'rent_vn_shopee_tl' }],
+          [{ text: '🛍️ Shopee 3 - 3.300đ', callback_data: 'rent_vn_shopee_bo' }],
+          [{ text: '🛍️ Shopee 4 - 3.500đ', callback_data: 'rent_vn_shopee_trau' }],
+          [{ text: '🛍️ Shopee 5 - 2.000đ', callback_data: 'rent_vn_shopee_call' }],
           [{ text: '⬅️ Quay lại', callback_data: 'back_main' }]
         ]
       }
@@ -1329,7 +1322,7 @@ bot.on('callback_query', async (query) => {
 
           if (isAdmin) {
             const errorDetail = JSON.stringify(resData) || 'Phản hồi rỗng';
-            return bot.sendMessage(chatId, `❌ [ADMIN DEBUG - NPA]\n- Dịch vụ: ${countryLabel} (Server: ${serviceId})\n- Phản hồi từ API NPA: ${errorDetail}`);
+            return bot.sendMessage(chatId, `❌ [ADMIN DEBUG]\n- Dịch vụ: ${countryLabel} (Server: ${serviceId})\n- Phản hồi: ${errorDetail}`);
           }
 
           return bot.sendMessage(chatId, `❌ Dịch vụ hiện tại đang hết số, vui lòng thử lại sau hoặc chọn cổng khác!`);
