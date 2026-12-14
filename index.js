@@ -224,14 +224,42 @@ async function getUser(userId) {
 const token = process.env.BOT_TOKEN || '8151870148:AAHdqXysbRCDq0JHaBCqhpWzAXBFCnEi5cg';
 const bot = new TelegramBot(token, { polling: true });
 
+let isPollingRestarting = false;
+
+async function restartBotPolling(reason = '') {
+  if (isPollingRestarting) return;
+  isPollingRestarting = true;
+  console.warn(`♻️ Đang khởi động lại Telegram polling sau 5s${reason ? ` (${reason})` : ''}...`);
+  try {
+    if (bot.isPolling()) {
+      await bot.stopPolling();
+    }
+  } catch (e) {}
+
+  setTimeout(async () => {
+    try {
+      await bot.startPolling();
+      console.log('✅ Đã khởi động lại Telegram polling thành công!');
+    } catch (err) {
+      console.error('❌ Lỗi khi startPolling lại:', err.message);
+    } finally {
+      isPollingRestarting = false;
+    }
+  }, 5000);
+}
+
 bot.on('polling_error', (err) => {
-  console.error('❌ Lỗi polling Telegram:', err.code || err.message);
+  const errCode = err.code || err.message || 'UNKNOWN';
+  console.error('❌ Lỗi polling Telegram:', errCode);
+  if (String(errCode).includes('EFATAL') || String(err.message || '').includes('EFATAL')) {
+    restartBotPolling('EFATAL');
+  }
 });
 
 let botUsername = 'htlach_bot';
 bot.getMe().then(me => {
   if (me && me.username) botUsername = me.username;
-});
+}).catch(() => {});
 
 const API_KEY_GMAILOTP = '6565dd2cdb5945cea58563c10af9ca6e';
 const API_KEY_NPA = 'cmsnpa_2PW1uwK_Pw8wGjIcztt7lMPP336E0l4veVsM7rVvMRU';
@@ -352,7 +380,7 @@ function getServiceInfo(action) {
 
     'rent_sp_indo_apex': {
       name: 'Shopee (+62) - OTP Thường',
-      price: 1000,
+      price: 1500,
       service_code: 'ka',
       country_id: 6,
       server_tier: 'vip_apex',
@@ -361,7 +389,7 @@ function getServiceInfo(action) {
     },
     'rent_tt_indo_apex': {
       name: 'TikTok (+62) - OTP Thường',
-      price: 1000,
+      price: 1500,
       service_code: 'lf',
       country_id: 6,
       server_tier: 'vip_apex',
@@ -370,7 +398,7 @@ function getServiceInfo(action) {
     },
     'rent_sp_indo_vip': {
       name: 'Shopee (+62) - OTP VIP',
-      price: 1200,
+      price: 2000,
       service_code: 'ka',
       country_id: 6,
       server_tier: 'vip_sms',
@@ -379,13 +407,19 @@ function getServiceInfo(action) {
     },
     'rent_tt_indo_vip': {
       name: 'TikTok (+62) - OTP VIP',
-      price: 1200,
+      price: 2000,
       service_code: 'lf',
       country_id: 6,
       server_tier: 'vip_sms',
       offer_token: '',
       provider: 'meootp'
-    }
+    },
+
+    'rent_vn_shopee_tl': { name: 'VN - Shopee Thường (NPA)', price: 1500, service_id: npaServiceIds.shopee_tl, provider: 'npa' },
+    'rent_vn_shopee_call': { name: 'VN - Shopee Call (NPA)', price: 1500, service_id: npaServiceIds.shopee_call, provider: 'npa' },
+    'rent_vn_shopee_bo': { name: 'VN - Shopee Bò (NPA)', price: 1500, service_id: npaServiceIds.shopee_bo, provider: 'npa' },
+    'rent_vn_shopee_trau': { name: 'VN - Shopee Trâu (NPA)', price: 1500, service_id: npaServiceIds.shopee_trau, provider: 'npa' },
+    'rent_vn_grab': { name: 'VN - Grab (NPA)', price: 1500, service_id: npaServiceIds.grab, provider: 'npa' }
   };
   return map[action];
 }
@@ -434,6 +468,7 @@ async function sendMainMenu(chatId, userId) {
       inline_keyboard: [
         [{ text: '🎵 Thuê TikTok', callback_data: 'menu_tiktok' }],
         [{ text: '🛍️ Thuê số Shopee', callback_data: 'menu_indo' }],
+        [{ text: '🇻🇳 Thuê Số VN', callback_data: 'menu_vn' }],
         [{ text: '💳 Nạp tiền tự động', callback_data: 'menu_nap' }],
         [{ text: '🔗 Giới thiệu bạn bè', callback_data: 'menu_ref' }],
         [
@@ -1134,6 +1169,22 @@ bot.on('callback_query', async (query) => {
     return sendMainMenu(chatId, userId);
   }
 
+  if (action === 'menu_vn') {
+    return bot.editMessageText(`🇻🇳 THUÊ SỐ VN (NPA)\nChọn dịch vụ bạn muốn thuê:`, {
+      chat_id: chatId, message_id: messageId,
+      reply_markup: {
+        inline_keyboard: [
+          [{ text: '🛍️ Shopee Thường - 1.500đ', callback_data: 'rent_vn_shopee_tl' }],
+          [{ text: '📞 Shopee Call - 1.500đ', callback_data: 'rent_vn_shopee_call' }],
+          [{ text: '🐂 Shopee Bò - 1.500đ', callback_data: 'rent_vn_shopee_bo' }],
+          [{ text: '🐃 Shopee Trâu - 1.500đ', callback_data: 'rent_vn_shopee_trau' }],
+          [{ text: '🚗 Grab - 1.500đ', callback_data: 'rent_vn_grab' }],
+          [{ text: '⬅️ Quay lại', callback_data: 'back_main' }]
+        ]
+      }
+    });
+  }
+
   if (action === 'menu_indo') {
     return bot.editMessageText(`🛍️ THUÊ SỐ SHOPEE (+62)\nVui lòng chọn loại máy chủ trước khi thuê số:`, {
       chat_id: chatId, message_id: messageId,
@@ -1148,12 +1199,12 @@ bot.on('callback_query', async (query) => {
   }
 
   if (action === 'indo_srv_apex') {
-    return bot.editMessageText(`🛍️ THUÊ SỐ SHOPEE (+62) — ⚡ OTP Thường\nChọn dịch vụ bạn muốn thuê (1.000đ / số):`, {
+    return bot.editMessageText(`🛍️ THUÊ SỐ SHOPEE (+62) — ⚡ OTP Thường\nChọn dịch vụ bạn muốn thuê (1.500đ / số):`, {
       chat_id: chatId, message_id: messageId,
       reply_markup: {
         inline_keyboard: [
-          [{ text: '🛍️ Shopee (+62) - 1.000đ', callback_data: 'rent_sp_indo_apex' }],
-          [{ text: '🎵 TikTok (+62) - 1.000đ', callback_data: 'rent_tt_indo_apex' }],
+          [{ text: '🛍️ Shopee (+62) - 1.500đ', callback_data: 'rent_sp_indo_apex' }],
+          [{ text: '🎵 TikTok (+62) - 1.500đ', callback_data: 'rent_tt_indo_apex' }],
           [{ text: '⬅️ Quay lại', callback_data: 'menu_indo' }]
         ]
       }
@@ -1161,12 +1212,12 @@ bot.on('callback_query', async (query) => {
   }
 
   if (action === 'indo_srv_vip') {
-    return bot.editMessageText(`🛍️ THUÊ SỐ SHOPEE (+62) — 🛡️ OTP VIP\nChọn dịch vụ bạn muốn thuê (1.200đ / số):`, {
+    return bot.editMessageText(`🛍️ THUÊ SỐ SHOPEE (+62) — 🛡️ OTP VIP\nChọn dịch vụ bạn muốn thuê (2.000đ / số):`, {
       chat_id: chatId, message_id: messageId,
       reply_markup: {
         inline_keyboard: [
-          [{ text: '🛍️ Shopee (+62) - 1.200đ', callback_data: 'rent_sp_indo_vip' }],
-          [{ text: '🎵 TikTok (+62) - 1.200đ', callback_data: 'rent_tt_indo_vip' }],
+          [{ text: '🛍️ Shopee (+62) - 2.000đ', callback_data: 'rent_sp_indo_vip' }],
+          [{ text: '🎵 TikTok (+62) - 2.000đ', callback_data: 'rent_tt_indo_vip' }],
           [{ text: '⬅️ Quay lại', callback_data: 'menu_indo' }]
         ]
       }
