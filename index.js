@@ -419,11 +419,11 @@ function getServiceInfo(action) {
       provider: 'meootp'
     },
 
-    'rent_vn_shopee_indo': { name: 'Shopee 1', price: 500, service_id: npaServiceIds.shopee_indo, provider: 'npa' },
-    'rent_vn_shopee_tl': { name: 'Shopee 2', price: 4000, service_id: npaServiceIds.shopee_tl, provider: 'npa' },
-    'rent_vn_shopee_bo': { name: 'Shopee 3', price: 3300, service_id: npaServiceIds.shopee_bo, provider: 'npa' },
-    'rent_vn_shopee_trau': { name: 'Shopee 4', price: 3500, service_id: npaServiceIds.shopee_trau, provider: 'npa' },
-    'rent_vn_shopee_call': { name: 'Shopee 5', price: 2000, service_id: npaServiceIds.shopee_call, provider: 'npa' }
+    'rent_vn_shopee_indo': { name: 'Shopee 1', price: 1200, service_id: npaServiceIds.shopee_indo, provider: 'npa' },
+    'rent_vn_shopee_tl': { name: 'Shopee 2', price: 4500, service_id: npaServiceIds.shopee_tl, provider: 'npa' },
+    'rent_vn_shopee_bo': { name: 'Shopee 3', price: 4000, service_id: npaServiceIds.shopee_bo, provider: 'npa' },
+    'rent_vn_shopee_trau': { name: 'Shopee 4', price: 4000, service_id: npaServiceIds.shopee_trau, provider: 'npa' },
+    'rent_vn_shopee_call': { name: 'Shopee 5', price: 3000, service_id: npaServiceIds.shopee_call, provider: 'npa' }
   };
   return map[action];
 }
@@ -1178,11 +1178,11 @@ bot.on('callback_query', async (query) => {
       chat_id: chatId, message_id: messageId,
       reply_markup: {
         inline_keyboard: [
-          [{ text: '🛍️ Shopee 1 - 500đ', callback_data: 'rent_vn_shopee_indo' }],
-          [{ text: '🛍️ Shopee 2 - 4.000đ', callback_data: 'rent_vn_shopee_tl' }],
-          [{ text: '🛍️ Shopee 3 - 3.300đ', callback_data: 'rent_vn_shopee_bo' }],
-          [{ text: '🛍️ Shopee 4 - 3.500đ', callback_data: 'rent_vn_shopee_trau' }],
-          [{ text: '🛍️ Shopee 5 - 2.000đ', callback_data: 'rent_vn_shopee_call' }],
+          [{ text: '🛍️ Shopee 1 - 1.200đ', callback_data: 'rent_vn_shopee_indo' }],
+          [{ text: '🛍️ Shopee 2 - 4.500đ', callback_data: 'rent_vn_shopee_tl' }],
+          [{ text: '🛍️ Shopee 3 - 4.000đ', callback_data: 'rent_vn_shopee_bo' }],
+          [{ text: '🛍️ Shopee 4 - 4.000đ', callback_data: 'rent_vn_shopee_trau' }],
+          [{ text: '🛍️ Shopee 5 - 3.000đ', callback_data: 'rent_vn_shopee_call' }],
           [{ text: '⬅️ Quay lại', callback_data: 'back_main' }]
         ]
       }
