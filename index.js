@@ -298,6 +298,7 @@ async function checkUserMembership(userId) {
 }
 
 let npaServiceIds = {
+  shopee_indo: 'dyn_sopi_indo',
   shopee_tl: 'dyn_86a0db7d3c',
   shopee_call: 'dyn_d8f753cd7c',
   shopee_bo: 'dyn_a3a3ad627f',
@@ -311,8 +312,16 @@ async function updateNpaServiceIds() {
     if (res.data && res.data.services && Array.isArray(res.data.services)) {
       res.data.services.forEach(srv => {
         const label = (srv.label || '').toLowerCase();
-        
-        if (label.includes('call') || label.includes('cấm lộc') || label.includes('shopee đá')) {
+
+        // Bỏ qua link web cmsnpa.com/thueso theo yêu cầu
+        if (label.includes('http') || label.includes('cmsnpa.com')) {
+          return;
+        }
+
+        if (label.includes('sopi indonesia') || label.includes('shopee indonesia') || label.includes('sopi indo')) {
+          npaServiceIds.shopee_indo = srv.id;
+        }
+        else if (label.includes('shopee đá') || label.includes('call') || label.includes('cấm lộc')) {
           npaServiceIds.shopee_call = srv.id;
         } 
         else if (label.includes('shopee bò') || label.includes('shopee bo') || label.includes('mượt')) {
@@ -415,10 +424,11 @@ function getServiceInfo(action) {
       provider: 'meootp'
     },
 
-    'rent_vn_shopee_tl': { name: 'VN - Shopee Thường (NPA)', price: 1500, service_id: npaServiceIds.shopee_tl, provider: 'npa' },
-    'rent_vn_shopee_call': { name: 'VN - Shopee Call (NPA)', price: 1500, service_id: npaServiceIds.shopee_call, provider: 'npa' },
-    'rent_vn_shopee_bo': { name: 'VN - Shopee Bò (NPA)', price: 1500, service_id: npaServiceIds.shopee_bo, provider: 'npa' },
-    'rent_vn_shopee_trau': { name: 'VN - Shopee Trâu (NPA)', price: 1500, service_id: npaServiceIds.shopee_trau, provider: 'npa' },
+    'rent_vn_shopee_indo': { name: 'Sopi Indonesia (NPA)', price: 500, service_id: npaServiceIds.shopee_indo, provider: 'npa' },
+    'rent_vn_shopee_tl': { name: 'Sóp bi new (NPA)', price: 4000, service_id: npaServiceIds.shopee_tl, provider: 'npa' },
+    'rent_vn_shopee_bo': { name: 'Shopee bò (NPA)', price: 3300, service_id: npaServiceIds.shopee_bo, provider: 'npa' },
+    'rent_vn_shopee_trau': { name: 'Shopee trâu (NPA)', price: 3500, service_id: npaServiceIds.shopee_trau, provider: 'npa' },
+    'rent_vn_shopee_call': { name: 'Shopee đá (NPA)', price: 2000, service_id: npaServiceIds.shopee_call, provider: 'npa' },
     'rent_vn_grab': { name: 'VN - Grab (NPA)', price: 1500, service_id: npaServiceIds.grab, provider: 'npa' }
   };
   return map[action];
@@ -1174,10 +1184,11 @@ bot.on('callback_query', async (query) => {
       chat_id: chatId, message_id: messageId,
       reply_markup: {
         inline_keyboard: [
-          [{ text: '🛍️ Shopee Thường - 1.500đ', callback_data: 'rent_vn_shopee_tl' }],
-          [{ text: '📞 Shopee Call - 1.500đ', callback_data: 'rent_vn_shopee_call' }],
-          [{ text: '🐂 Shopee Bò - 1.500đ', callback_data: 'rent_vn_shopee_bo' }],
-          [{ text: '🐃 Shopee Trâu - 1.500đ', callback_data: 'rent_vn_shopee_trau' }],
+          [{ text: '⚡ Sopi Indonesia - 500đ', callback_data: 'rent_vn_shopee_indo' }],
+          [{ text: '🛍️ Sóp bi new - 4.000đ', callback_data: 'rent_vn_shopee_tl' }],
+          [{ text: '🐂 Shopee bò - 3.300đ', callback_data: 'rent_vn_shopee_bo' }],
+          [{ text: '🐃 Shopee trâu - 3.500đ', callback_data: 'rent_vn_shopee_trau' }],
+          [{ text: '📞 Shopee đá - 2.000đ', callback_data: 'rent_vn_shopee_call' }],
           [{ text: '🚗 Grab - 1.500đ', callback_data: 'rent_vn_grab' }],
           [{ text: '⬅️ Quay lại', callback_data: 'back_main' }]
         ]
